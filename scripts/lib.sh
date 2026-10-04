@@ -41,3 +41,14 @@ reload_broker() {
     info "Broker not running; changes apply on next start."
   fi
 }
+
+# Build the tools image with plain `docker build` (avoids depending on how
+# `docker compose build` locates buildx), then run it via compose.
+run_tools() {
+  load_env
+  (cd "$ROOT_DIR" && docker build -q -f tools/Dockerfile \
+    --build-arg PYTHON_IMAGE="$PYTHON_IMAGE" -t mqtt-platform-tools:local . >/dev/null)
+  cd "$ROOT_DIR"
+  exec docker compose --profile tools run --rm \
+    -e MQTT_CAFILE=/app/ca.crt -e SECRETS_DIR=/app/secrets tools "$@"
+}
