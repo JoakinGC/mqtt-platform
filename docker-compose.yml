@@ -1,0 +1,75 @@
+name: ${COMPOSE_PROJECT_NAME:-mqtt-platform}
+
+services:
+  mosquitto:
+    image: ${MOSQUITTO_IMAGE:?set MOSQUITTO_IMAGE in .env}
+    container_name: mqtt-broker
+    restart: unless-stopped
+    # Run as the host user that owns the config/secrets: no root in the
+    # container and no chown of the bind mounts by the image entrypoint.
+    user: "${PUID:?}:${PGID:?}"
+    ports:
+      # TLS listener: reachable from the LAN (no router port-forwarding!).
+      - "${MQTT_TLS_BIND:-0.0.0.0}:${MQTT_TLS_PORT:-8883}:8883"
+      # Plain-text debug listener: loopback of the host ONLY.
+      - "127.0.0.1:${MQTT_DEBUG_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    # Hardening: immutable root fs, no Linux capabilities, no privilege gain.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 100
+    healthcheck:
+      # Both listeners bound? (checks the socket table instead of connecting,
+      # so it does not spam the broker log every interval)
+      test: ["CMD-SHELL", "netstat -ltn | grep -q ':8883 ' && netstat -ltn | grep -q ':1883 '"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Python tooling (simulator + tests) in a container, so the host only needs
+  # Docker. Not started by `docker compose up`; use `docker compose run`.
+  tools:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: tools/Dockerfile
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:?set PYTHON_IMAGE in .env}
+    image: mqtt-platform-tools:local
+    user: "${PUID:?}:${PGID:?}"
+    # Host network: the tools reach the broker exactly like a LAN device would
+    # (localhost / LAN IP), so certificate SAN checks are realistic.
+    network_mode: host
+    env_file: .env
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./tools:/app/tools:ro
+      - ./tests:/app/tests:ro
+      - ./secrets:/app/secrets:ro
+      - ./mosquitto/certs/ca.crt:/app/ca.crt:ro
+    working_dir: /app
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
