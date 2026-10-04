@@ -35,7 +35,7 @@ broker_running() {
 # existing connections.
 reload_broker() {
   if broker_running; then
-    (cd "$ROOT_DIR" && docker compose kill -s SIGHUP mosquitto >/dev/null)
+    (cd "$ROOT_DIR" && docker compose kill -s SIGHUP mosquitto >/dev/null 2>&1)
     info "Broker reloaded (SIGHUP)."
   else
     info "Broker not running; changes apply on next start."

@@ -1,0 +1,21 @@
+# Source of mosquitto/config/acl. Edit THIS file, then run scripts/render-acl.sh
+# Placeholders: {{PREFIX}} = TOPIC_PREFIX, {{BACKEND}} = BACKEND_USER (.env)
+#
+# Mosquitto denies everything that is not explicitly allowed here.
+# "read" = subscribe + receive, "write" = publish.
+
+# ---------------------------------------------------------------------------
+# Devices. `pattern` rules apply to every user; %u is replaced by the
+# username, which is the device id. A device can therefore only publish its
+# own telemetry/status (incl. its Last Will) and only read its own commands.
+# ---------------------------------------------------------------------------
+pattern write {{PREFIX}}/%u/telemetry
+pattern write {{PREFIX}}/%u/status
+pattern read  {{PREFIX}}/%u/cmd
+
+# ---------------------------------------------------------------------------
+# Backend: reads the whole device tree, sends commands to any device.
+# ---------------------------------------------------------------------------
+user {{BACKEND}}
+topic read  {{PREFIX}}/#
+topic write {{PREFIX}}/+/cmd

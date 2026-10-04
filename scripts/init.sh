@@ -26,3 +26,8 @@ fi
 mkdir -p "$CERTS_DIR" "$ROOT_DIR/mosquitto/data" "$ROOT_DIR/mosquitto/log" "$SECRETS_DIR"
 chmod 700 "$CERTS_DIR" "$SECRETS_DIR"
 chmod 755 "$ROOT_DIR/mosquitto/data" "$ROOT_DIR/mosquitto/log"
+
+# Empty password file (Mosquitto refuses to start without it) and ACL.
+[[ -f "$PASSWD_FILE" ]] || : >"$PASSWD_FILE"
+chmod 600 "$PASSWD_FILE"
+"$ROOT_DIR/scripts/render-acl.sh"
