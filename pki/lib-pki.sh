@@ -1,5 +1,6 @@
 # PKI helpers. Source it, don't execute it.
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # variables are used by the scripts that source this
 
 # shellcheck source=../scripts/lib.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../scripts/lib.sh"

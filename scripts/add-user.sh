@@ -44,7 +44,7 @@ printf '%s\n%s\n' "$password" "$password" | docker run --rm -i \
   -v "$CONFIG_DIR:/cfg" "$MOSQUITTO_IMAGE" \
   mosquitto_passwd /cfg/passwd "$user" >/dev/null
 
-((existed)) && info "Password ROTATED for '$user'." || info "User '$user' created."
+if ((existed)); then info "Password ROTATED for '$user'."; else info "User '$user' created."; fi
 
 if ((save)); then
   mkdir -p "$SECRETS_DIR"; chmod 700 "$SECRETS_DIR"

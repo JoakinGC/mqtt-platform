@@ -1,5 +1,6 @@
 # Shared helpers. Source it, don't execute it.
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # variables are used by the scripts that source this
 
 set -euo pipefail
 
