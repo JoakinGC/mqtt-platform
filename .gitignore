@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# SECRETS — never commit any of these. If you add a new secret location,
+# add it here BEFORE creating the file.
+# ---------------------------------------------------------------------------
+
+# Local configuration (contains host-specific values; may contain secrets)
+.env
+.env.*
+!.env.example
+
+# TLS material: CA, server and device keys/certs
+mosquitto/certs/*
+!mosquitto/certs/.gitkeep
+pki/ca/
+pki/out/
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+*.p12
+*.pfx
+
+# Mosquitto password file (hashed, but still sensitive)
+mosquitto/config/passwd
+mosquitto/config/passwd.*
+
+# Locally generated device/backend passwords (dev + simulator only)
+secrets/*
+!secrets/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Runtime state
+# ---------------------------------------------------------------------------
+mosquitto/data/*
+!mosquitto/data/.gitkeep
+mosquitto/log/*
+!mosquitto/log/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Python / tooling
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
